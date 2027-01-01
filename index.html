@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ملخص كتاب محاضرات في مدخل إلى العلوم التربوية</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط Cairo من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- تحميل أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                        },
+                        gold: {
+                            500: '#d97706',
+                            400: '#f59e0b',
+                            100: '#fef3c7',
+                        },
+                        emerald: {
+                            600: '#059669',
+                            100: '#d1fae5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        /* تأثير قلب البطاقات (Flashcards 3D Flip) */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        /* تأثير الأكورديون */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, opacity 0.4s ease-out;
+            opacity: 0;
+        }
+        .accordion-item.active .accordion-content {
+            max-height: 2500px;
+            opacity: 1;
+            transition: max-height 0.6s ease-in, opacity 0.4s ease-in;
+        }
+        .accordion-item.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+        .accordion-icon {
+            transition: transform 0.3s ease;
+        }
+        /* إخفاء شريط التمرير مع إبقاء التمرير فعال */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- الرأس وشريط التنقل العلوي -->
+    <header class="bg-navy-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <!-- الشعار والعنوان -->
+                <div class="flex items-center gap-3 text-center md:text-right">
+                    <div class="bg-gold-500 p-2.5 rounded-xl text-white shadow-md">
+                        <i data-lucide="graduation-cap" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-extrabold tracking-tight">مدخل إلى العلوم التربوية</h1>
+                        <p class="text-xs md:text-sm text-slate-300">أ.د/ أحمد عبدالله الروبي • كلية التربية النوعية - جامعة بورسعيد</p>
+                    </div>
+                </div>
+
+                <!-- أزرار التنقل بين التبويبات -->
+                <nav class="flex bg-navy-800 p-1.5 rounded-xl w-full md:w-auto overflow-x-auto no-scrollbar gap-1">
+                    <button onclick="switchTab('summary')" id="tab-summary" class="tab-btn flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all bg-gold-500 text-white shadow">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span>ملخص الكتاب</span>
+                    </button>
+                    <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all text-slate-300 hover:text-white hover:bg-navy-700">
+                        <i data-lucide="help-circle" class="w-4 h-4"></i>
+                        <span>الكويز (15 سؤال)</span>
+                    </button>
+                    <button onclick="switchTab('flashcards')" id="tab-flashcards" class="tab-btn flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all text-slate-300 hover:text-white hover:bg-navy-700">
+                        <i data-lucide="layers" class="w-4 h-4"></i>
+                        <span>بطاقات المراجعة</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-grow max-w-6xl mx-auto px-4 py-8 w-full">
+
+        <!-- شارة مجانية المنصة الترحيبية -->
+        <div class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl flex items-center gap-3 text-sm">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+            <p><strong>منصة تعليمية مجانية 100%:</strong> هذا الملخص التفاعلي مصمم لمساعدتك على فهم المقرر الدراسي (كود 210611) بسهولة وسرعة. بالتوفيق في دراستك!</p>
+        </div>
+
+        <!-- ======================= 1. تبويب ملخص الكتاب ======================= -->
+        <section id="section-summary" class="space-y-6">
+            <!-- شريط البحث والتحكم في الأكورديون -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row gap-3 items-center justify-between">
+                <div class="relative w-full sm:w-96">
+                    <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute right-3 top-1/2 transform -translate-y-1/2"></i>
+                    <input type="text" id="summary-search" oninput="filterSummary()" placeholder="ابحث في الملخص (مثل: جون ديوي، المنهاج، المثالية)..." class="w-full pl-4 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-gold-500 focus:border-transparent transition-all">
+                </div>
+                <div class="flex gap-2 w-full sm:w-auto justify-end">
+                    <button onclick="toggleAllAccordions(true)" class="px-3 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">توسيع الكل</button>
+                    <button onclick="toggleAllAccordions(false)" class="px-3 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">طي الكل</button>
+                </div>
+            </div>
+
+            <!-- حاوية أقسام الملخص (Accordion) -->
+            <div id="accordion-container" class="space-y-4">
+                <!-- سيتم تعبئة المحتوى عبر JavaScript لسهولة البحث والإدارة -->
+            </div>
+
+            <!-- رسالة عدم وجود نتائج بحث -->
+            <div id="no-search-results" class="hidden text-center py-12 bg-white rounded-2xl border border-slate-200">
+                <i data-lucide="search-x" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i>
+                <h3 class="text-lg font-bold text-navy-800">لا توجد نتائج مطابقة لبحثك</h3>
+                <p class="text-sm text-slate-500">جرب البحث بكلمات أبسط مثل "التربية" أو "أفلاطون" أو "الثقافة".</p>
+            </div>
+        </section>
+
+        <!-- ======================= 2. تبويب الكويز ======================= -->
+        <section id="section-quiz" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-navy-900 flex items-center gap-2">
+                            <i data-lucide="award" class="w-6 h-6 text-gold-500"></i>
+                            بنك الأسئلة التفاعلي
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-1">15 سؤال اختيار من متعدد تغطي كافة فصول الكتاب مع تصحيح فوري وتفسير للإجابة.</p>
+                    </div>
+                    <div class="flex items-center gap-3 bg-navy-900 text-white px-4 py-2 rounded-xl shadow">
+                        <span class="text-xs text-slate-300">النتيجة الحالية:</span>
+                        <span id="quiz-score" class="text-lg font-extrabold text-gold-400">0 / 15</span>
+                    </div>
+                </div>
+
+                <!-- شريط التقدم -->
+                <div class="w-full bg-slate-100 rounded-full h-2.5 mb-8 overflow-hidden">
+                    <div id="quiz-progress-bar" class="bg-emerald-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+
+                <!-- قائمة الأسئلة -->
+                <div id="quiz-container" class="space-y-6">
+                    <!-- سيتم توليد الأسئلة عبر JS -->
+                </div>
+
+                <!-- صندوق النتيجة النهائية وإعادة الاختبار -->
+                <div id="quiz-result-box" class="hidden mt-8 p-6 bg-navy-900 text-white rounded-2xl text-center shadow-lg">
+                    <h3 id="result-title" class="text-2xl font-extrabold mb-2 text-gold-400">أحسنت!</h3>
+                    <p id="result-message" class="text-slate-200 mb-6"></p>
+                    <button onclick="resetQuiz()" class="inline-flex items-center gap-2 bg-gold-500 hover:bg-gold-400 text-white font-bold px-6 py-3 rounded-xl transition shadow-md">
+                        <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                        إعادة الاختبار من جديد
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================= 3. تبويب بطاقات المراجعة ======================= -->
+        <section id="section-flashcards" class="hidden space-y-6">
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <h2 class="text-2xl font-extrabold text-navy-900 mb-2">بطاقات المراجعة السريعة (Flashcards)</h2>
+                <p class="text-slate-600 text-sm">اضغط على أي بطاقة لقلبها واكتشاف تعريف المصطلح التربوي. وسيلة رائعة للحفظ السريع قبل الامتحان!</p>
+            </div>
+
+            <div id="flashcards-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- سيتم توليد البطاقات عبر JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="bg-navy-900 text-slate-400 py-6 mt-12 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 text-center text-sm">
+            <p class="mb-1">ملخص تعليمي تفاعلي لمقرر <strong class="text-white">مدخل إلى العلوم التربوية (210611)</strong></p>
+            <p class="text-xs text-slate-500">إعداد المحتوى الأصلي: أ.د/ أحمد عبدالله الروبي • كلية التربية النوعية - جامعة بورسعيد</p>
+        </div>
+    </footer>
+
+    <!-- السكربت التفاعلي -->
+    <script>
+        // ==========================================
+        // 1. بيانات ملخص الكتاب (7 محاور رئيسية)
+        // ==========================================
+        const summaryData = [
+            {
+                id: 'sec-1',
+                title: 'الفصل الأول: مفهوم التربية والأهداف التربوية',
+                icon: 'book',
+                badge: 'أساسي',
+                content: `
+                    <div class="space-y-4 text-slate-700 leading-relaxed">
+                        <div class="bg-slate-50 p-4 rounded-xl border-r-4 border-gold-500">
+                            <h4 class="font-bold text-navy-900 mb-1">تعريف التربية (لغةً واصطلاحاً)</h4>
+                            <p><strong>لغةً:</strong> من الفعل "ربا يربو" بمعنى زاد ونما (مثل قوله تعالى: <em>اهتزت وربت</em>). ويُشار إليها باللاتينية/الإغريقية بـ <strong>البيداغوجيا (Pedagogy)</strong> وتتكون من مقطعين: <em>Pais</em> (ولد) و <em>Ogoge</em> (توجيه).</p>
+                            <p class="mt-2"><strong>بالمعنى الواسع:</strong> كل عملية تساعد على تشكيل عقل الفرد وجسمه وخلقه (باستثناء العوامل الوراثية).</p>
+                            <p><strong>بالمعنى الضيق:</strong> غرس المعلومات والمهارات المعرفية داخل مؤسسات كالمدارس.</p>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-navy-900 mb-2">آراء المفكرين في التربية:</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                                <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-navy-900">أفلاطون:</strong> إعطاء الجسم والروح كل ما يمكن من الجمال والكمال ليصبح الفرد عضواً صالحاً في مجتمعه.</div>
+                                <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-navy-900">أرسطو:</strong> إعداد العقل لكسب العلم كما تُعد الأرض للزرع والنبـات.</div>
+                                <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-navy-900">ابن سينا:</strong> الإعداد لحياة الدنيا وحياة الآخرة معاً.</div>
+                                <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-navy-900">جان جاك روسو:</strong> عملية ذاتية نابعة من طبيعة الطفل؛ "ليس على التلميذ أن يتعلم العلم بل أن يكتشفه بنفسه".</div>
+                                <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-navy-900">إيميل دوركايم:</strong> عملية التنشئة الاجتماعية المنظمة التي يؤثر بها الجيل الراشد على الجيل الصاعد.</div>
+                                <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-navy-900">جون ديوي:</strong> التربية هي الحياة نفسها وليست مجرد إعداد للحياة، وهي عملية نمو وتجديد مستمر للخبرة.</div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
+                                <h4 class="font-bold text-emerald-900 mb-2">خصائص التربية:</h4>
+                                <ul class="list-disc list-inside text-sm space-y-1">
+                                    <li>عملية تكاملية (تشمل الجسم والعقل والنفس).</li>
+                                    <li>عملية اجتماعية وإنسانية (تخص نوع الإنسان).</li>
+                                    <li>عملية مستمرة (من قبل الولادة حتى الموت).</li>
+                                    <li>تختلف باختلاف الزمان والمكان.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-amber-50 p-4 rounded-xl border border-amber-100">
+                                <h4 class="font-bold text-amber-900 mb-2">تطور حركة الأهداف التربوية:</h4>
+                                <ul class="list-disc list-inside text-sm space-y-1">
+                                    <li><strong>بوبيت (1918):</strong> دعا لتحديد الأهداف تحديداً أدائياً واضحاً.</li>
+                                    <li><strong>رالف تايلور (1929):</strong> صاغ الأهداف في عبارات سلوكية.</li>
+                                    <li><strong>بنيامين بلوم وزملاؤه:</strong> صنف الأهداف إلى 3 مجالات (معرفي، انفعالي، نفسحركي).</li>
+                                    <li><strong>ماجر (1962):</strong> اشترط 3 عناصر للهدف الجيد: السلوك المرغوب، الشروط، ومعيار الأداء المقبول.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'sec-2',
+                title: 'المفاهيم والمصطلحات الأساسية في علوم التربية',
+                icon: 'bookmark',
+                badge: 'هام جداً',
+                content: `
+                    <div class="space-y-4 text-slate-700">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                <h4 class="font-bold text-navy-900 mb-2">1. الفرق بين التعلم والتعليم</h4>
+                                <p class="text-sm mb-2"><strong>التعلم (غاية):</strong> تعديل ثابت نسبياً في السلوك ناتج عن الخبرة والممارسة (وليس النضج فقط). وينقسم إلى:</p>
+                                <ul class="text-xs list-disc list-inside space-y-1 mb-3 text-slate-600">
+                                    <li>تعلم معرفي، عقلي، انفعالي، لفظي، اجتماعي وأخلاقي.</li>
+                                    <li>تعلم آلي غير شعوري (بسيط) وتعلم مقصود (معقد).</li>
+                                </ul>
+                                <p class="text-sm"><strong>التعليم (وسيلة):</strong> عملية منظمة لنقل المعارف أو تسهيل تفاعل المتعلم مع بيئته لتحقيق النمو الشامل.</p>
+                            </div>
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                <h4 class="font-bold text-navy-900 mb-2">2. الإستراتيجية و المقرر والمنهاج</h4>
+                                <p class="text-sm mb-2"><strong>الإستراتيجية:</strong> الخطة والإجراءات والتكتيكات والأساليب التي يتبعها المعلم للوصول إلى نواتج تعلم محددة.</p>
+                                <p class="text-sm mb-2"><strong>المقرر (Syllabus):</strong> هو <em>كم المعرفة</em> أو المحتوى العلمي المطلوب تعلمه في مادة خلال سنة دراسية (جزء من المنهاج).</p>
+                                <p class="text-sm"><strong>المنهاج (Curriculum):</strong> لغوياً "الطريق الواضح"، وباللاتينية "مضمار سباق الخيل". ويشمل المحتوى + الأهداف + الأنشطة + طرق التدريس + التقويم.</p>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <h4 class="font-bold text-navy-900 mb-2">مقارنة بين المنهاج التقليدي والمنهاج الحديث:</h4>
+                            <table class="w-full text-sm text-right border-collapse border border-slate-200 rounded-xl overflow-hidden">
+                                <thead class="bg-navy-900 text-white">
+                                    <tr>
+                                        <th class="p-3 border border-slate-700">وجه المقارنة</th>
+                                        <th class="p-3 border border-slate-700">المنهاج التقليدي</th>
+                                        <th class="p-3 border border-slate-700">المنهاج الحديث</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="bg-white"><td class="p-3 font-bold border">المفهوم</td><td class="p-3 border">مواد دراسية منفصلة (الكتاب المدرسي فقط).</td><td class="p-3 border">جميع الخبرات والأنشطة المخططة داخل المدرسة وخارجها.</td></tr>
+                                    <tr class="bg-slate-50"><td class="p-3 font-bold border">دور الطالب</td><td class="p-3 border">سلبي (حفظ وتلقين واستظهار).</td><td class="p-3 border">إيجابي ونشط ومشارك في العملية التعليمية.</td></tr>
+                                    <tr class="bg-white"><td class="p-3 font-bold border">دور المعلم</td><td class="p-3 border">ملقن وقد يستخدم العقاب البدني.</td><td class="p-3 border">موجه ومرشد ومخطط للبرامج التربوية.</td></tr>
+                                    <tr class="bg-slate-50"><td class="p-3 font-bold border">التقويم</td><td class="p-3 border">امتحانات تقيس الحفظ فقط.</td><td class="p-3 border">جزء من المنهج يقيس نواتج التعلم الشاملة والفروق الفردية.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'sec-3',
+                title: 'علاقة التربية بالعلوم الأخرى',
+                icon: 'network',
+                badge: 'تكاملي',
+                content: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm text-slate-700">
+                        <div class="p-4 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-gold-400 transition">
+                            <h4 class="font-bold text-navy-900 mb-1 flex items-center gap-2"><i data-lucide="compass" class="w-4 h-4 text-gold-500"></i> الفلسفة</h4>
+                            <p>قال جون ديوي: "الفلسفة هي النظرية العامة للتربية". فالتربية تستمد قيمها وأهدافها من الفلسفة، لكن الفلسفة تنطلق من الشك بينما التربية تنطلق من اليقين والواقع.</p>
+                        </div>
+                        <div class="p-4 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-gold-400 transition">
+                            <h4 class="font-bold text-navy-900 mb-1 flex items-center gap-2"><i data-lucide="brain" class="w-4 h-4 text-gold-500"></i> علم النفس</h4>
+                            <p>يهتم علم النفس التربوي بتطبيق مبادئ علم النفس في مواقف التعلم، الدافعية، التحصيل المدرسي، ومراعاة الفروق الفردية لرفع كفاية التعليم.</p>
+                        </div>
+                        <div class="p-4 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-gold-400 transition">
+                            <h4 class="font-bold text-navy-900 mb-1 flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-gold-500"></i> الأنثروبولوجيا (علم الإنسان)</h4>
+                            <p>تدرس الثقافة وبناء المجتمعات البشرية، والتربية هي الأداة التي تحافظ على هذا الميراث الثقافي وتنقحه وتنقله للأجيال القادمة.</p>
+                        </div>
+                        <div class="p-4 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-gold-400 transition">
+                            <h4 class="font-bold text-navy-900 mb-1 flex items-center gap-2"><i data-lucide="history" class="w-4 h-4 text-gold-500"></i> التاريخ</h4>
+                            <p>يساعد على فهم ما ورثناه من الماضي وتجنب أخطائه، مما أوجد ما يُسمى بـ "تاريخ التربية" لدراسة تطور الفكر التربوي.</p>
+                        </div>
+                        <div class="p-4 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-gold-400 transition">
+                            <h4 class="font-bold text-navy-900 mb-1 flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-gold-500"></i> البيولوجيا (علم الأحياء)</h4>
+                            <p>تلتقي مع التربية في دراسة قوانين الحياة العامة، والنمو العضوي، ومفهوم "التكيف" مع البيئة المحيطة.</p>
+                        </div>
+                        <div class="p-4 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-gold-400 transition">
+                            <h4 class="font-bold text-navy-900 mb-1 flex items-center gap-2"><i data-lucide="globe" class="w-4 h-4 text-gold-500"></i> علم الاجتماع التربوي</h4>
+                            <p>نشأ في القرن العشرين للكشف عن العلاقة بين العمليات الاجتماعية والتربوية، فالتربية لا توجد في فراغ بل داخل مجتمع متفاعل.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'sec-4',
+                title: 'تطور الفكر التربوي عبر التاريخ',
+                icon: 'clock',
+                badge: 'تاريخي',
+                content: `
+                    <div class="space-y-4 text-slate-700 text-sm">
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <h4 class="font-bold text-navy-900 mb-1">1. التربية في المجتمعات البدائية</h4>
+                            <p>بدأت مع آدم عليه السلام. وكانت تتميز بأنها: <strong>غير مقصودة</strong> (بلا مدارس)، تعتمد على <strong>التقليد اللاشعوري والتلقين العملي</strong>، وتغلب عليها روح المحافظة، وتنقسم إلى جسدية (ألعاب وتقليد الكبار)، فكرية عملية، وروحية دينية.</p>
+                        </div>
+
+                        <div class="p-4 bg-amber-50/60 rounded-xl border border-amber-200">
+                            <h4 class="font-bold text-navy-900 mb-2">2. التربية المصرية القديمة (الفرعونية)</h4>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li><strong>أهدافها:</strong> دينية، ثقافية، ومهنية (لتأكيد سيطرة الحاكم والكهنة وتنمية الحرف).</li>
+                                <li><strong>مفهوم "الكا":</strong> القرينة أو الصورة المصغرة من الجسم التي اعتقد المصريون بعودتها عند البعث.</li>
+                                <li><strong>مراحل التعليم الثلاثة:</strong>
+                                    (أ) المرحلة الأولى (4-10 سنوات) في الأسرة أو "بيت التعليم".
+                                    (ب) المرحلة الثانية (10-15 سنة) كتابة الحروف، الجغرافيا، الحساب والإنشاء.
+                                    (ج) المرحلة الثالثة (التعليم العالي) ومقره <strong>المعابد</strong>.
+                                </li>
+                                <li><strong>مكانة المرأة:</strong> حظيت بمكانة راقية جداً؛ شاركت في الحكم (حتشبسوت، نفرتيتي) والطب والقضاء والكتابة، ومنحها القانون حق الملكية والميراث.</li>
+                            </ul>
+                        </div>
+
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                            <h4 class="font-bold text-navy-900 mb-2">3. التربية الحديثة وطريقة المشروع (كلباتريك وجون ديوي)</h4>
+                            <p class="mb-2"><strong>مبادئ التربية الحديثة:</strong> تقديم التربية على التعليم، الاستناد إلى علم النفس الحديث (الفروق الفردية)، جعل <strong>الطفل محور التربية</strong>، الاستقلالية والحرية المنظمة، والجمع بين الفردية والروح الجماعية.</p>
+                            <p><strong>طريقة المشروع (كلباتريك):</strong> فعالية هادفة ذات دوافع داخلية تُطبق في مجال اجتماعي. وخطواتها هي: <strong>تحديد الهدف ← رسم الخطة ← تنفيذ المشروع ← تقويمه.</strong></p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'sec-5',
+                title: 'الفلسفات التربوية الكبرى (مقارنة)',
+                icon: 'scale',
+                badge: 'مقارنة',
+                content: `
+                    <div class="overflow-x-auto text-sm">
+                        <table class="w-full text-right border-collapse border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-navy-900 text-white">
+                                <tr>
+                                    <th class="p-3 border border-slate-700">الفلسفة</th>
+                                    <th class="p-3 border border-slate-700">أبرز الرواد</th>
+                                    <th class="p-3 border border-slate-700">نظرتها للحقيقة والعالم</th>
+                                    <th class="p-3 border border-slate-700">التطبيقات التربوية (المنهج والتدريس)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-slate-700">
+                                <tr class="bg-white">
+                                    <td class="p-3 font-bold text-navy-900 border">المثالية (Idealism)</td>
+                                    <td class="p-3 border">أفلاطون، ديكارت، كانت، هيجل</td>
+                                    <td class="p-3 border">تمجد العقل والروح؛ الحقيقة مطلقة في "عالم المثل" وتُعرف بالحدس.</td>
+                                    <td class="p-3 border">منهاج ثابت (آداب، دين، فلسفة)؛ تدريس تقليدي يعتمد على التلقين وتدريب الملكات.</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3 font-bold text-navy-900 border">الواقعية (Realism)</td>
+                                    <td class="p-3 border">أرسطو، جون لوك (الصفحة البيضاء)</td>
+                                    <td class="p-3 border">الحقيقة في العالم المادي الحسي وتُكتشف بالتجربة والعلم الموضوعي.</td>
+                                    <td class="p-3 border">تهتم بالعلوم والتعليم المهني؛ تتفق مع المدرسة السلوكية (المثير والاستجابة والتعزيز).</td>
+                                </tr>
+                                <tr class="bg-white">
+                                    <td class="p-3 font-bold text-navy-900 border">البراجماتية (Pragmatism)</td>
+                                    <td class="p-3 border">تشارلز بيرس، وليام جيمس، جون ديوي</td>
+                                    <td class="p-3 border">الحقيقة غير مطلقة والعالم متغير؛ المعيار هو النفعية والنتائج العملية.</td>
+                                    <td class="p-3 border">منهاج مرن ومتكامل؛ التعلم بالعمل وحل المشكلات؛ المعلم موجه ومرشد.</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3 font-bold text-navy-900 border">الطبيعية (Naturalism)</td>
+                                    <td class="p-3 border">جان جاك روسو (كتاب إميل)، فروبل</td>
+                                    <td class="p-3 border">طبيعة الإنسان خيرة ويفسدها المجتمع؛ يجب ترك الطبيعة تربي الطفل.</td>
+                                    <td class="p-3 border">التعلم بالخبرة والرحلات واللعب؛ رفض العقاب البدني واستبداله بـ "القانون الطبيعي".</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `
+            },
+            {
+                id: 'sec-6',
+                title: 'الأسس الاجتماعية والمؤسسات التربوية',
+                icon: 'building-2',
+                badge: 'مجتمع',
+                content: `
+                    <div class="space-y-4 text-sm text-slate-700">
+                        <p class="leading-relaxed">تتمثل الوظائف الاجتماعية للتربية في: <strong>نقل التراث الثقافي</strong>، <strong>تجديد التراث والإضافة إليه</strong>، و<strong>تحديد مركز الفرد ودوره الاجتماعي</strong>. ويتم ذلك عبر المؤسسات التربوية التالية:</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-navy-900 block mb-1">1. الأسرة (المنزل)</strong> الخلية الأولى والمحضن التربوي الأهم؛ تنقل العقيدة، الأخلاق، السكون النفسي، والقدوة الحسنة.</div>
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-navy-900 block mb-1">2. دور العبادة (المسجد)</strong> لم يكن للعبادة فقط، بل جامعة للعلم وداراً للشورى والقضاء والتربية المستمرة لجميع الفئات.</div>
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-navy-900 block mb-1">3. المدرسة</strong> مؤسسة متخصصة تبسط التراث الثقافي، تستكمل دور الأسرة، وتصحح المفاهيم المغلوطة.</div>
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-navy-900 block mb-1">4. وسائل الإعلام</strong> أخطر الوسائط تأثيراً في العصر الحديث (تلفاز، إنترنت، صحافة)؛ تشكل الرأي العام وتنمي الخيال.</div>
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-navy-900 block mb-1">5. النوادي والأندية</strong> مؤسسات رياضية وثقافية واجتماعية تشغل أوقات الفراغ بما ينفع الشباب.</div>
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-navy-900 block mb-1">6. المكتبات العامة</strong> تيسر القراءة والبحث العلمي وتنشر الثقافة عبر الندوات والمسابقات والإعارة.</div>
+                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 md:col-span-2 lg:col-span-3"><strong class="text-navy-900 block mb-1">7. جماعات الرفاق</strong> لها تأثير قوي خاصة في الطفولة والمراهقة (مثل الجليس الصالح ونافخ الكير).</div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'sec-7',
+                title: 'التربية والثقافة والتغير الاجتماعي والإصلاح',
+                icon: 'sparkles',
+                badge: 'رؤية مستقبلية',
+                content: `
+                    <div class="space-y-4 text-sm text-slate-700">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                <h4 class="font-bold text-navy-900 mb-2">عناصر الثقافة وخصائصها</h4>
+                                <p class="mb-2"><strong>العناصر:</strong> (1) <em>العموميات</em> (اللغة، المعتقدات، الملبس المشترك). (2) <em>الخصوصيات</em> (مهنية وطبقية).</p>
+                                <p><strong>الخصائص:</strong> إنسانية، مكتسبة، قابلة للانتقال، اجتماعية، مشبعة لحاجات الإنسان، متطورة ومتغيرة، ومتكاملة.</p>
+                            </div>
+                            <div class="p-4 bg-red-50/70 rounded-xl border border-red-200">
+                                <h4 class="font-bold text-red-900 mb-2">أزمات التعليم العربي (كما وردت بالكتاب)</h4>
+                                <ul class="list-disc list-inside space-y-1">
+                                    <li>غياب الأهداف العربية المشتركة والواضحة.</li>
+                                    <li>التركيز على الحفظ والتلقين وإهمال المهارات.</li>
+                                    <li>الإدارة السلطوية البوليسية والبيروقراطية.</li>
+                                    <li>انفصال التعليم عن سوق العمل (تزايد البطالة).</li>
+                                    <li>انتشار ظاهرة الدروس الخصوصية والتسرب.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+                            <h4 class="font-bold text-emerald-900 mb-1">استراتيجيات الإصلاح التربوي وبناء المستقبل</h4>
+                            <p>الانتقال نحو "مجتمع المعرفة"، ربط المدرسة بسوق العمل والتنمية، تحويل المدرسة إلى أداة للتحرر والتفكير النقدي والإبداعي بدلاً من القمع، التأهيل المستمر للمعلمين والإداريين، وتبني التخطيط الاستراتيجي الشامل.</p>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        // ==========================================
+        // 2. بيانات الكويز (15 سؤال اختيار من متعدد)
+        // ==========================================
+        const quizQuestions = [
+            {
+                q: "ما هو المعنى اللغوي لكلمة (التربية) في لسان العرب والقرآن الكريم؟",
+                options: ["الحفظ والتلقين", "زاد ونما", "السلطة والضبط", "العقاب والتقويم"],
+                answer: 1,
+                reason: "جاء في لسان العرب (ربا يربو) بمعنى زاد ونما، كما في قوله تعالى: (اهتزت وربت)."
+            },
+            {
+                q: "تتكون كلمة (بيداغوجيا - Pedagogy) الإغريقية من مقطعين يعنيان:",
+                options: ["حكمة المعلم", "توجيه الأولاد", "مضمار السباق", "الطبيعة الخيرة"],
+                answer: 1,
+                reason: "Pais تعني ولد، و Ogoge تعني توجيه."
+            },
+            {
+                q: "من هو الفيلسوف الذي عرّف التربية بأنها (الحياة نفسها وليست مجرد إعداد للحياة)؟",
+                options: ["أفلاطون", "ابن سينا", "إيميل دوركايم", "جون ديوي"],
+                answer: 3,
+                reason: "جون ديوي (رائد البراجماتية) يرى أن التربية هي الحياة نفسها وعملية نمو مستمر."
+            },
+            {
+                q: "أشهر تصنيف للأهداف التربوية (المجال المعرفي، الانفعالي، النفسحركي) ينسب إلى:",
+                options: ["بوبيت", "بلوم وزملاؤه", "ماجر", "سكنر"],
+                answer: 1,
+                reason: "بنيامين بلوم وزملاؤه هم من صنفوا الأهداف التربوية إلى المجالات الثلاثة الشهيرة."
+            },
+            {
+                q: "أي من العناصر التالية يعبر عن (كم المعرفة أو المحتوى الدراسي فقط) خلال سنة دراسية؟",
+                options: ["المنهاج (Curriculum)", "المقرر (Syllabus)", "الإستراتيجية", "التقويم"],
+                answer: 1,
+                reason: "المقرر (Syllabus) هو جزء واحد من المنهاج ويقتصر على المحتوى العلمي."
+            },
+            {
+                q: "الفارق الجوهري بين الفلسفة والتربية هو أن الفلسفة تنطلق من الشك والنسبية، بينما التربية تنطلق من:",
+                options: ["الخيال والأوهام", "اليقين والواقع", "الوراثة البيولوجية", "الصراع الطبقي"],
+                answer: 1,
+                reason: "التربية تنطلق من اليقين وتتعامل مع الإنسان كما هو في الواقع."
+            },
+            {
+                q: "العلم الذي يجمع بين علم الاجتماع وعلم التربية ونشأ في القرن العشرين يسمى:",
+                options: ["الأنثروبولوجيا", "البيولوجيا", "علم الاجتماع التربوي", "تاريخ التربية"],
+                answer: 2,
+                reason: "علم الاجتماع التربوي يكشف العلاقة بين العمليات الاجتماعية والتربوية."
+            },
+            {
+                q: "أين كان مقر (التعليم العالي) في مصر القديمة؟",
+                options: ["المنازل", "بيت التعليم", "المعابد", "الأسواق"],
+                answer: 2,
+                reason: "كانت المعابد في مصر القديمة بمثابة جامعات ذلك العصر."
+            },
+            {
+                q: "ما هو المقصود بكلمة (الكا) عند المصريين القدماء؟",
+                options: ["مدرسة المرحلة الأولى", "القرينة أو صورة مصغرة من الجسم", "آلة الكتابة الهيروغليفية", "عقاب الجلد"],
+                answer: 1,
+                reason: "آمن المصريون أن بناء الأهرامات يضمن عودة (الكا) أي القرينة عند البعث."
+            },
+            {
+                q: "ارتبطت (طريقة المشروع) بشكل وثيق بالمربي الأمريكي:",
+                options: ["وليام كلباتريك", "أفلاطون", "أرسطو", "جون لوك"],
+                answer: 0,
+                reason: "كلباتريك هو من بلور طريقة المشروع وخطواتها الأربعة."
+            },
+            {
+                q: "الفلسفة التي ترى أن عقل الإنسان يولد كـ (صفحة بيضاء) تخط عليها التجربة معارفه هي:",
+                options: ["المثالية", "الواقعية", "الطبيعية", "البراجماتية"],
+                answer: 1,
+                reason: "هذا هو افتراض جون لوك أحد رواد الفلسفة الواقعية."
+            },
+            {
+                q: "يُعتبر كتاب (إميل) للكاتب جان جاك روسو المرجع الأساسي للفلسفة:",
+                options: ["المثالية", "الواقعية", "البراجماتية", "الطبيعية"],
+                answer: 3,
+                reason: "دعا روسو في كتاب إميل إلى التربية الطبيعية وعدم التدخل في نمو الطفل."
+            },
+            {
+                q: "تُعد المؤسسة التربوية الأولى والأهم التي تمنح الفرد العقيدة والأخلاق والسكون النفسي:",
+                options: ["النوادي", "الأسرة", "المكتبات العامة", "وسائل الإعلام"],
+                answer: 1,
+                reason: "الأسرة هي الخلية الأولى والمحضن التربوي الأول في حياة الإنسان."
+            },
+            {
+                q: "تُصنف (اللغة، الملبس، المأكل، والمعتقدات المشتركة) ضمن عناصر الثقافة تحت بند:",
+                options: ["الخصوصيات المهنية", "الخصوصيات الطبقية", "العموميات", "البدائل"],
+                answer: 2,
+                reason: "العموميات هي الجزء من الثقافة الذي يشترك فيه معظم أبناء المجتمع."
+            },
+            {
+                q: "أي مما يلي يُعد من أبرز أزمات التعليم العربي كما ورد في الكتاب؟",
+                options: ["وفرة الأهداف العربية المشتركة", "قلة أعداد الخريجين", "التركيز على الحفظ والتلقين وإهمال سوق العمل", "الاعتماد الكامل على التعلم الذاتي"],
+                answer: 2,
+                reason: "يركز التعليم العربي على الحفظ والتلقين مما يؤدي لضعف المهارات وزيادة البطالة."
+            }
+        ];
+
+        // ==========================================
+        // 3. بيانات بطاقات المراجعة السريعة (Flashcards)
+        // ==========================================
+        const flashcardsData = [
+            { term: "البيداغوجيا (Pedagogy)", def: "مصطلح إغريقي الأصل يعني (توجيه الأولاد)؛ ويتكون من Pais (ولد) و Ogoge (توجيه)." },
+            { term: "التعلم (Learning)", def: "تعديل ثابت نسبياً في السلوك ناتج عن الخبرة والممارسة (وليس مجرد النضج العضوي)." },
+            { term: "المنهاج (Curriculum)", def: "لغوياً: الطريق الواضح، ولاتينياً: مضمار سباق الخيل. ويشمل جميع الخبرات والأهداف والأنشطة والتقويم." },
+            { term: "المقرر (Syllabus)", def: "كم المعرفة أو المحتوى العلمي المطلوب تعلمه في مادة دراسية خلال عام واحد (جزء من المنهاج)." },
+            { term: "الكا (Ka)", def: "عند المصريين القدماء: القرينة أو الصورة المصغرة من الجسم التي تعود إليه عند البعث." },
+            { term: "طريقة المشروع", def: "فعالية هادفة ذات دوافع داخلية تُطبق في مجال اجتماعي. خطواتها: الهدف، الخطة، التنفيذ، التقويم." },
+            { term: "الفلسفة المثالية", def: "رائدها أفلاطون؛ تمجد العقل والروح وتؤمن بوجود حقائق مطلقة ثابتة في عالم المثل." },
+            { term: "الفلسفة البراجماتية", def: "رائدها جون ديوي؛ تؤمن بالتغير المستمر وأن المعيار الوحيد للحقيقة هو النفعية والتجربة العملية." },
+            { term: "العموميات (الثقافة)", def: "عناصر الثقافة التي يشترك فيها جميع أو معظم أفراد المجتمع كاللغة، الدين، الملبس، وطرق التحية." }
+        ];
+
+        // ==========================================
+        // 4. منطق التنقل بين التبويبات
+        // ==========================================
+        function switchTab(tabId) {
+            // إخفاء جميع الأقسام
+            document.getElementById('section-summary').classList.add('hidden');
+            document.getElementById('section-quiz').classList.add('hidden');
+            document.getElementById('section-flashcards').classList.add('hidden');
+            
+            // إزالة التفعيل عن جميع الأزرار
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-gold-500', 'text-white', 'shadow');
+                btn.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-navy-700');
+            });
+
+            // إظهار القسم المختار وتفعيل زره
+            document.getElementById(`section-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-navy-700');
+            activeBtn.classList.add('bg-gold-500', 'text-white', 'shadow');
+        }
+
+        // ==========================================
+        // 5. توليد وبحث الملخص (Accordion)
+        // ==========================================
+        function renderSummary(items) {
+            const container = document.getElementById('accordion-container');
+            container.innerHTML = '';
+
+            if (items.length === 0) {
+                document.getElementById('no-search-results').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('no-search-results').classList.add('hidden');
+
+            items.forEach((item, index) => {
+                const isFirst = index === 0 ? 'active' : '';
+                const html = `
+                    <div class="accordion-item bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden ${isFirst}">
+                        <button onclick="this.parentElement.classList.toggle('active')" class="w-full px-6 py-4 flex items-center justify-between text-right hover:bg-slate-50 transition">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-navy-900 text-gold-400 p-2 rounded-xl">
+                                    <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-navy-900 text-base md:text-lg">${item.title}</h3>
+                                </div>
+                                <span class="hidden sm:inline-block text-xs font-semibold bg-gold-100 text-gold-500 px-2.5 py-0.5 rounded-full">${item.badge}</span>
+                            </div>
+                            <i data-lucide="chevron-down" class="accordion-icon w-5 h-5 text-slate-400 shrink-0"></i>
+                        </button>
+                        <div class="accordion-content border-t border-slate-100">
+                            <div class="p-6">
+                                ${item.content}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+            lucide.createIcons();
+        }
+
+        function filterSummary() {
+            const query = document.getElementById('summary-search').value.trim().toLowerCase();
+            if (!query) {
+                renderSummary(summaryData);
+                return;
+            }
+            const filtered = summaryData.filter(item => 
+                item.title.toLowerCase().includes(query) || 
+                item.content.toLowerCase().includes(query)
+            );
+            renderSummary(filtered);
+            // فتح النتائج تلقائياً عند البحث
+            document.querySelectorAll('.accordion-item').forEach(el => el.classList.add('active'));
+        }
+
+        function toggleAllAccordions(expand) {
+            document.querySelectorAll('.accordion-item').forEach(el => {
+                if (expand) el.classList.add('active');
+                else el.classList.remove('active');
+            });
+        }
+
+        // ==========================================
+        // 6. منطق الكويز التفاعلي
+        // ==========================================
+        let score = 0;
+        let answeredCount = 0;
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = '';
+            score = 0;
+            answeredCount = 0;
+            updateQuizStats();
+            document.getElementById('quiz-result-box').classList.add('hidden');
+
+            quizQuestions.forEach((qObj, qIdx) => {
+                const optionsHtml = qObj.options.map((opt, optIdx) => `
+                    <button onclick="selectAnswer(${qIdx}, ${optIdx}, this)" id="q-${qIdx}-opt-${optIdx}" class="quiz-opt-btn-${qIdx} w-full text-right p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-navy-700 transition font-semibold text-sm text-navy-900 flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-full border-2 border-slate-300 flex items-center justify-center text-xs shrink-0">${['أ','ب','ج','د'][optIdx]}</span>
+                        <span>${opt}</span>
+                    </button>
+                `).join('');
+
+                const cardHtml = `
+                    <div class="p-5 rounded-2xl border border-slate-200 bg-white shadow-sm" id="question-card-${qIdx}">
+                        <div class="flex items-start gap-3 mb-4">
+                            <span class="bg-navy-900 text-gold-400 text-xs font-extrabold w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5">${qIdx + 1}</span>
+                            <h4 class="font-bold text-navy-900 text-base">${qObj.q}</h4>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            ${optionsHtml}
+                        </div>
+                        <div id="feedback-${qIdx}" class="hidden mt-4 p-3 rounded-xl text-sm font-semibold"></div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', cardHtml);
+            });
+        }
+
+        function selectAnswer(qIdx, selectedIdx, btnElement) {
+            // منع الإجابة مرتين
+            const allBtns = document.querySelectorAll(`.quiz-opt-btn-${qIdx}`);
+            allBtns.forEach(b => {
+                b.disabled = true;
+                b.classList.remove('hover:bg-slate-100', 'hover:border-navy-700');
+            });
+
+            const qObj = quizQuestions[qIdx];
+            const feedbackEl = document.getElementById(`feedback-${qIdx}`);
+            const correctBtn = document.getElementById(`q-${qIdx}-opt-${qObj.answer}`);
+
+            answeredCount++;
+
+            if (selectedIdx === qObj.answer) {
+                score++;
+                btnElement.classList.remove('bg-slate-50', 'border-slate-200');
+                btnElement.classList.add('bg-emerald-100', 'border-emerald-600', 'text-emerald-900');
+                feedbackEl.className = "mt-4 p-3 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+                feedbackEl.innerHTML = `✅ إجابة صحيحة! <span class="font-normal block mt-1">${qObj.reason}</span>`;
+            } else {
+                btnElement.classList.remove('bg-slate-50', 'border-slate-200');
+                btnElement.classList.add('bg-red-100', 'border-red-500', 'text-red-900');
+                
+                correctBtn.classList.remove('bg-slate-50', 'border-slate-200');
+                correctBtn.classList.add('bg-emerald-100', 'border-emerald-600', 'text-emerald-900');
+
+                feedbackEl.className = "mt-4 p-3 rounded-xl text-sm font-semibold bg-red-50 text-red-800 border border-red-200";
+                feedbackEl.innerHTML = `❌ إجابة غير صحيحة. <span class="font-normal block mt-1"><strong>السبب:</strong> ${qObj.reason}</span>`;
+            }
+
+            updateQuizStats();
+
+            if (answeredCount === quizQuestions.length) {
+                showFinalResult();
+            }
+        }
+
+        function updateQuizStats() {
+            document.getElementById('quiz-score').textContent = `${score} / ${quizQuestions.length}`;
+            const pct = Math.round((answeredCount / quizQuestions.length) * 100);
+            document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+        }
+
+        function showFinalResult() {
+            const box = document.getElementById('quiz-result-box');
+            const title = document.getElementById('result-title');
+            const msg = document.getElementById('result-message');
+            box.classList.remove('hidden');
+
+            const pct = Math.round((score / quizQuestions.length) * 100);
+            if (pct >= 85) {
+                title.textContent = "ممتاز جداً! 🌟";
+                msg.textContent = `حصلت على ${score} من ${quizQuestions.length} (${pct}%). أنت مستعد تماماً للامتحان!`;
+            } else if (pct >= 60) {
+                title.textContent = "جيد جداً! 👍";
+                msg.textContent = `حصلت على ${score} من ${quizQuestions.length} (${pct}%). راجع الأسئلة التي أخطأت فيها وحاول مجدداً.`;
+            } else {
+                title.textContent = "تحتاج لمزيد من المراجعة 📚";
+                msg.textContent = `حصلت على ${score} من ${quizQuestions.length} (${pct}%). تصفح الملخص وبطاقات المراجعة ثم أعد المحاولة.`;
+            }
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetQuiz() {
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 7. توليد بطاقات المراجعة (Flashcards)
+        // ==========================================
+        function renderFlashcards() {
+            const container = document.getElementById('flashcards-container');
+            container.innerHTML = '';
+
+            flashcardsData.forEach(card => {
+                const html = `
+                    <div class="perspective-1000 h-48 cursor-pointer group" onclick="this.querySelector('.card-inner').classList.toggle('rotate-y-180')">
+                        <div class="card-inner relative w-full h-full transform-style-3d">
+                            <!-- الوجه الأمامي -->
+                            <div class="backface-hidden absolute w-full h-full bg-navy-900 text-white rounded-2xl p-6 flex flex-col items-center justify-center text-center shadow-md border-2 border-navy-800 group-hover:border-gold-500 transition">
+                                <span class="text-xs text-gold-400 font-bold mb-2">مصطلح تربوي</span>
+                                <h3 class="text-xl font-extrabold">${card.term}</h3>
+                                <span class="text-[11px] text-slate-400 mt-4 flex items-center gap-1">
+                                    <i data-lucide="refresh-cw" class="w-3 h-3"></i> اضغط لإظهار التعريف
+                                </span>
+                            </div>
+                            <!-- الوجه الخلفي -->
+                            <div class="backface-hidden rotate-y-180 absolute w-full h-full bg-white text-navy-900 rounded-2xl p-6 flex flex-col items-center justify-center text-center shadow-md border-2 border-emerald-500">
+                                <span class="text-xs text-emerald-600 font-bold mb-2">التعريف</span>
+                                <p class="text-sm font-semibold leading-relaxed">${card.def}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+            lucide.createIcons();
+        }
+
+        // تهيئة التطبيق عند تحميل الصفحة
+        window.onload = function() {
+            renderSummary(summaryData);
+            renderQuiz();
+            renderFlashcards();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
